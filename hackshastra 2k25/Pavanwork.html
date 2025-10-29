@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Friendly Login Page</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #74ABE2, #5563DE);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+      color: #fff;
+    }
+    .container {
+      background: rgba(255,255,255,0.1);
+      padding: 30px 40px;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      backdrop-filter: blur(10px);
+      text-align: center;
+      width: 340px;
+      animation: fadeIn 0.8s ease;
+    }
+    h2 { margin-bottom: 10px; font-weight: 600; }
+    input {
+      width: 100%;
+      padding: 10px 15px;
+      margin: 10px 0;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+    button {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      background: #0cf0b3;
+      color: #333;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    button:hover {
+      background: #5563DE;
+      color: #fff;
+      transform: scale(1.05);
+    }
+    a {
+      color: #fff;
+      font-size: 14px;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+    .hidden { display: none; }
+    .greeting {
+      font-size: 1.2em;
+      font-weight: 600;
+      margin-top: 15px;
+      animation: slideIn 0.8s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2 id="title">👋 Welcome!</h2>
+
+    <!-- Registration -->
+    <div id="registerDiv">
+      <p>Create your account</p>
+      <input type="text" id="regName" placeholder="Enter your name" />
+      <input type="password" id="regPass" placeholder="Enter your password" />
+      <button id="registerBtn">Register</button>
+    </div>
+
+    <!-- Login -->
+    <div id="loginDiv" class="hidden">
+      <p>Welcome back! Please login.</p>
+      <input type="text" id="loginName" placeholder="Your name" />
+      <input type="password" id="loginPass" placeholder="Your password" />
+      <button id="loginBtn">Login</button>
+      <p><a id="forgotLink">Forgot Password?</a></p>
+    </div>
+
+    <!-- Forgot Password -->
+    <div id="forgotDiv" class="hidden">
+      <p>Reset your password</p>
+      <input type="text" id="forgotName" placeholder="Enter your name" />
+      <input type="password" id="newPass" placeholder="Enter new password" />
+      <button id="resetBtn">Reset Password</button>
+      <p><a id="backToLogin">⬅ Back to Login</a></p>
+    </div>
+
+    <!-- Greeting -->
+    <div id="greetDiv" class="hidden">
+      <h3 id="greetMsg" class="greeting"></h3>
+      <button id="logoutBtn">Logout</button>
+    </div>
+  </div>
+
+  <script>
+    const regDiv = document.getElementById("registerDiv");
+    const loginDiv = document.getElementById("loginDiv");
+    const greetDiv = document.getElementById("greetDiv");
+    const forgotDiv = document.getElementById("forgotDiv");
+    const greetMsg = document.getElementById("greetMsg");
+    const title = document.getElementById("title");
+
+    // Check if user exists
+    const savedUser = JSON.parse(localStorage.getItem("user"));
+
+    if (savedUser && savedUser.name) {
+      title.textContent = "👋 Welcome back!";
+      regDiv.classList.add("hidden");
+      loginDiv.classList.remove("hidden");
+    }
+
+    // Register
+    document.getElementById("registerBtn").onclick = () => {
+      const name = document.getElementById("regName").value.trim();
+      const pass = document.getElementById("regPass").value;
+      if (!name || !pass) return alert("Please fill in both name and password!");
+      localStorage.setItem("user", JSON.stringify({ name, pass }));
+      alert("Account created successfully!");
+      regDiv.classList.add("hidden");
+      loginDiv.classList.remove("hidden");
+      title.textContent = "👋 Welcome back!";
+    };
+
+    // Login
+    document.getElementById("loginBtn").onclick = () => {
+      const name = document.getElementById("loginName").value.trim();
+      const pass = document.getElementById("loginPass").value;
+      const stored = JSON.parse(localStorage.getItem("user"));
+      if (!stored) return alert("No user registered yet!");
+      if (name === stored.name && pass === stored.pass) {
+        loginDiv.classList.add("hidden");
+        greetDiv.classList.remove("hidden");
+        greetMsg.textContent = `🎉 Hello ${stored.name}! Great to see you again!`;
+        title.textContent = "😊 Logged in!";
+      } else {
+        alert("Incorrect name or password!");
+      }
+    };
+
+    // Forgot Password link
+    document.getElementById("forgotLink").onclick = () => {
+      loginDiv.classList.add("hidden");
+      forgotDiv.classList.remove("hidden");
+      title.textContent = "🔑 Forgot Password?";
+    };
+
+    // Reset Password
+    document.getElementById("resetBtn").onclick = () => {
+      const name = document.getElementById("forgotName").value.trim();
+      const newPass = document.getElementById("newPass").value;
+      const stored = JSON.parse(localStorage.getItem("user"));
+      if (!stored) return alert("No user registered!");
+      if (name !== stored.name) return alert("Name not found!");
+      stored.pass = newPass;
+      localStorage.setItem("user", JSON.stringify(stored));
+      alert("Password reset successfully!");
+      forgotDiv.classList.add("hidden");
+      loginDiv.classList.remove("hidden");
+      title.textContent = "👋 Welcome back!";
+    };
+
+    // Back to Login
+    document.getElementById("backToLogin").onclick = () => {
+      forgotDiv.classList.add("hidden");
+      loginDiv.classList.remove("hidden");
+      title.textContent = "👋 Welcome back!";
+    };
+
+    // Logout
+    document.getElementById("logoutBtn").onclick = () => {
+      greetDiv.classList.add("hidden");
+      loginDiv.classList.remove("hidden");
+      document.getElementById("loginName").value = "";
+      document.getElementById("loginPass").value = "";
+      title.textContent = "👋 Welcome back!";
+      greetMsg.textContent = "";
+    };
+  </script>
+</body>
+</html>
+
+
